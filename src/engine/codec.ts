@@ -53,6 +53,9 @@ export function tokenize(bytes: Uint8Array): Token[] {
   }
   return out;
 }
+const MARK_CODES = new Set([0xaa, 0xab, 0xac, 0xad, 0xa8, 0xae, 0xb0, 0xb1, 0xb3, 0xb5, 0xbd, 0xbe, 0xbf, 0xc1, 0xc2, 0xc3, 0xc6, 0xc7, 0xcc, 0xcf, 0xe6, 0xe7, 0xf8]);
+/** Approximate width of one code in ems, measured from saved InPage lines. Vowel marks take no width. */
+export const tokenWidth = ([p, c]: Token): number => (p === 0 ? (c === 0x20 ? 0.28 : 0.5) : c === 0x20 ? 0.17 : MARK_CODES.has(c) ? 0 : 0.303);
 export const tokenLength = (t: Token): number => (t[0] === 0 ? 1 : 2);
 export function tokensToBytes(tokens: readonly Token[]): Uint8Array {
   const out: number[] = [];

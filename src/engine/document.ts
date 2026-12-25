@@ -1,7 +1,7 @@
 /** Opens an .inp file as an editable model, and writes an edited model back while leaving untouched text byte-for-byte. */
 import { InpError, equalBytes, u16, i32, concat, le16, le32 } from './bytes';
 import { Cfb } from './cfb';
-import { decodeTokens, encodeText, tokenLength, tokenize, tokensToBytes, type Token } from './codec';
+import { decodeTokens, encodeText, tokenLength, tokenWidth, tokenize, tokensToBytes, type Token } from './codec';
 import { buildStream, canAddPages, clonePageGroup, makeFrame, parseStream, type RawFrame, type RawLine, type RawSpan, type Stream, type TextItem } from './inpage100';
 import type { DocModel, LineBreaks, ParaModel, RunModel } from './model';
 import { AUTO_BASE, AUTO_LINE, FIXED_BASE, UNITS, resolvePara, resolveRun, restyle, styleRecord, styleTags, type ParaStyle, type RunStyle } from './style';
@@ -282,7 +282,7 @@ export class InpDocument {
       return base && next.length === tags.length && next.every((t, i) => t === tags[i]) ? base : styleRecord(next);
     };
     const spans: RawSpan[] = [], tokens: Token[] = [];
-    interface Piece { from: number; to: number; latin: boolean; size: number; spaces: number; mark: boolean; line: number }
+    interface Piece { from: number; to: number; ems: number; latin: boolean; size: number; spaces: number; mark: boolean; line: number }
     const pieces: Piece[] = [];
     let char = 0, at = 0;
     const lineOf = (c: number): number => { let n = 0; while (n < breaks.length && c >= breaks[n]) n++; return n; };
@@ -293,26 +293,26 @@ export class InpDocument {
       for (const { t, line } of own) {
         const len = tokenLength(t), latin = t[0] === 0, top = pieces[pieces.length - 1];
         const spaces = t[1] === 0x20 ? 1 : 0;
-        if (top && top.latin === latin && top.line === line && bytes > 0) { top.to += len; top.spaces += spaces; }
-        else pieces.push({ from: at, to: at + len, latin, size: r.size, spaces, mark: false, line });
+        if (top && top.latin === latin && top.line === line && bytes > 0) { top.to += len; top.ems += tokenWidth(t); top.spaces += spaces; }
+        else pieces.push({ from: at, to: at + len, ems: tokenWidth(t), latin, size: r.size, spaces, mark: false, line });
         tokens.push(t); at += len; bytes += len;
       }
       if (bytes) spans.push({ count: bytes, record: record(p.runs[ri]) });
     });
-    pieces.push({ from: at, to: at + 1, latin: false, size: p.end.size, spaces: 0, mark: true, line: pieces.length ? pieces[pieces.length - 1].line : 0 });
+    pieces.push({ from: at, to: at + 1, ems: 0.3485, latin: false, size: p.end.size, spaces: 0, mark: true, line: pieces.length ? pieces[pieces.length - 1].line : 0 });
     tokens.push([0, 13]);
     spans.push({ count: 1, record: record(p.end) });
     return { bytes: tokensToBytes(tokens), spans, lines: this.layLines(pieces, p) };
   }
 
   /** Line records for new or changed text. InPage re-measures these; widths here are close estimates. */
-  private layLines(pieces: { from: number; to: number; latin: boolean; size: number; spaces: number; mark: boolean; line: number }[], p: ParaModel): RawLine[] {
+  private layLines(pieces: { from: number; to: number; ems: number; latin: boolean; size: number; spaces: number; mark: boolean; line: number }[], p: ParaModel): RawLine[] {
     const frame = this.s.frames[this.bodyFrames.first], width = frame.width, right = width - Math.round(p.right * UNITS), left = Math.round(p.left * UNITS);
     const out: RawLine[] = [];
     const lineIds = [...new Set(pieces.map(x => x.line))];
     lineIds.forEach((id, n) => {
       const row = pieces.filter(x => x.line === id), base = row[0].from, isLast = n === lineIds.length - 1;
-      const natural = row.map(x => (x.mark ? 0.3485 * x.size : (x.to - x.from) * (x.latin ? 0.5 : 0.1303) * x.size) * UNITS);
+      const natural = row.map(x => x.ems * x.size * UNITS);
       const total = natural.reduce((a, b) => a + b, 0), room = right - left;
       const full = p.align === 4 || (p.align === 3 && !isLast);
       const scale = total > 0 && (total > room || full) ? room / total : 1;
