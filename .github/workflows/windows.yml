@@ -1,0 +1,61 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm install --no-save playwright@1.63.0
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run dist:win
+      - name: Install silently
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem release/*Setup*.exe).FullName
+          Get-Item $setup | Select-Object Name, Length
+          Start-Process $setup -ArgumentList '/S', "/D=$env:RUNNER_TEMP\InPageModern" -Wait
+          $exe = "$env:RUNNER_TEMP\InPageModern\InPage Modern.exe"
+          if (-not (Test-Path $exe)) { throw 'The program was not installed.' }
+          "PACKAGED=$exe" >> $env:GITHUB_ENV
+      - name: Test the installed program
+        run: node tests/e2e/smoke.mjs
+      - name: Uninstall
+        shell: pwsh
+        run: |
+          Start-Process (Get-ChildItem "$env:RUNNER_TEMP\InPageModern\Uninstall*.exe").FullName -ArgumentList '/S' -Wait
+          Start-Sleep 5
+          if (Test-Path "$env:RUNNER_TEMP\InPageModern\InPage Modern.exe") { throw 'The program is still there after uninstalling.' }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-output
+          path: tests/e2e/output/
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          name: InPage-Modern-Setup
+          path: release/*Setup*.exe
+          retention-days: 90

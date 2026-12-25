@@ -1,4 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { delimiter } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { InpDocument, type DocModel } from '../../src/engine';
 import { Cfb } from '../../src/engine/cfb';
@@ -6,9 +8,10 @@ import { decodeTokens, encodeText, tokenize, tokensToBytes } from '../../src/eng
 import { buildStream, parseStream } from '../../src/engine/inpage100';
 import { parseTags, setTag, styleRecord, styleTags } from '../../src/engine/style';
 
-const SAMPLE = new URL('../fixtures/private/surah-3.inp', import.meta.url).pathname;
+const SAMPLE = fileURLToPath(new URL('../fixtures/private/surah-3.inp', import.meta.url));
 const sample = existsSync(SAMPLE) ? new Uint8Array(readFileSync(SAMPLE)) : null;
-const others = (process.env.INP_EXTRA ?? '').split(':').filter(existsSync);
+const MADE = fileURLToPath(new URL('../fixtures/made.inp', import.meta.url));
+const others = [MADE, ...(process.env.INP_EXTRA ?? '').split(delimiter).filter(existsSync)];
 const clone = (m: DocModel): DocModel => structuredClone(m);
 const textOf = (m: DocModel): string[] => m.paragraphs.map(p => p.runs.map(r => r.text).join(''));
 
@@ -56,7 +59,7 @@ describe('style records', () => {
 
 describe('blank document', () => {
   it('opens on an empty page body, not on the page number, and saves', () => {
-    const d = new InpDocument(new Uint8Array(readFileSync(new URL('../../assets/blank.inp', import.meta.url).pathname))), m = clone(d.model);
+    const d = new InpDocument(new Uint8Array(readFileSync(fileURLToPath(new URL('../../assets/blank.inp', import.meta.url))))), m = clone(d.model);
     expect(textOf(d.model)).toEqual(['']);
     expect([d.pageCount, d.readOnlyReason, d.model.pageNumbers !== null]).toEqual([1, null, true]);
     m.paragraphs = Array.from({ length: 60 }, (_, i) => ({ ...structuredClone(m.paragraphs[0]), src: i ? null : 0, runs: [{ ...m.paragraphs[0].end, text: `سطر ${i}` }] }));
@@ -185,7 +188,7 @@ describe.skipIf(!sample)('Surah Aal-e-Imran sample', () => {
   });
 });
 
-describe.skipIf(!others.length)('other real documents', () => {
+describe('other documents', () => {
   it.each(others)('%s', path => {
     const file = new Uint8Array(readFileSync(path)), stream = new Cfb(file).read('InPage100');
     expect(Buffer.from(buildStream(parseStream(stream))).equals(Buffer.from(stream))).toBe(true);

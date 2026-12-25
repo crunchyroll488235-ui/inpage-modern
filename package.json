@@ -12,7 +12,8 @@
     "test": "vitest run",
     "e2e": "npm run build && node tests/e2e/run.mjs",
     "start": "npm run build && electron .",
-    "dist:win": "npm run build && electron-builder --win --x64 --publish never"
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never",
+    "smoke": "npm run build && node tests/e2e/smoke.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -74,5 +75,9 @@
         "role": "Editor"
       }
     ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/crunchyroll488235-ui/inpage-modern.git"
   }
 }

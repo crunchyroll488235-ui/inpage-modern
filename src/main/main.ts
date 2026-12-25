@@ -238,6 +238,8 @@ else {
       if (!path.startsWith(UI + sep)) return new Response('Not found', { status: 404 });
       return net.fetch(pathToFileURL(path).toString());
     });
+    // The app works offline: without this, Chromium downloads spelling dictionaries in the background.
+    electronSession.defaultSession.setSpellCheckerEnabled(false);
     electronSession.defaultSession.setPermissionRequestHandler((_w, permission, done) => done((permission as string) === 'local-fonts'));
     electronSession.defaultSession.setPermissionCheckHandler((_w, permission) => (permission as string) === 'local-fonts' || permission === 'clipboard-sanitized-write');
     refreshMenu();

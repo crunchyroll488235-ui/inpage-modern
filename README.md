@@ -15,11 +15,17 @@ Needs Node.js 22 or later.
     npm start            build and run
     npm test             engine tests
     npm run e2e          drives the real application (groups: editing saving output safety)
+    npm run smoke        quick pass through the whole program with tests/fixtures/made.inp
     npm run dist:win     Windows installer in release/ (on Linux this needs Wine, 32-bit included)
 
 Tests that use a real document look for `tests/fixtures/private/surah-3.inp`, which is not stored in the repository.
 `INP_EXTRA=a.inp:b.inp npm test` checks more documents.
 `PACKAGED=<path to the built program> node tests/e2e/run.mjs editing saving output` tests a packaged build.
+
+The end-to-end tests need Playwright: `npm install --no-save playwright@1.63.0`.
+
+Every push to `main` runs the *Windows* workflow, which builds the installer, installs it, tests the installed program and
+keeps the installer under Actions > Windows > Artifacts.
 
 ## Layout
 
