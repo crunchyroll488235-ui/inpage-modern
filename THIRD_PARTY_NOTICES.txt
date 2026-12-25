@@ -3,6 +3,11 @@ InPage Modern includes or builds on:
 Electron, React, ProseMirror - MIT License
 Noto Nastaliq Urdu, Noto Naskh Arabic - SIL Open Font License 1.1 (OFL.txt is included with the fonts)
 
+Quran text: Tanzil Project, tanzil.net, Simple edition, Creative Commons Attribution 3.0. The text is unchanged; the
+Basmala is stored apart from the first ayah, as Tanzil's own files do.
+Urdu translation: Fateh Muhammad Jalandhry. English translation: Marmaduke Pickthall, 1930. Both from tanzil.net, whose
+terms allow non-commercial use of the translations; check the rights before selling this program.
+
 Format research consulted while writing the .inp engine:
 inpage-format, Copyright (c) 2026 inpage-format contributors, MIT License - container notes and character table
 urdu-page (github.com/mubashir2k17/urdu-page), stated MIT - notes on style runs and saved layout

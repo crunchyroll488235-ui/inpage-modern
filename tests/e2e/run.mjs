@@ -1,4 +1,4 @@
-/** Drives the real application. Usage: node tests/e2e/run.mjs [group …]   groups: editing saving output safety */
+/** Drives the real application. Usage: node tests/e2e/run.mjs [group …]   groups: editing saving output poetry safety */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -154,6 +154,64 @@ const groups = {
     const o = await app.evaluate(() => globalThis.__print);
     check('print sends A4 pages to the system print dialog', Math.abs(o?.pageSize?.width - 210000) < 10 && Math.abs(o?.pageSize?.height - 297000) < 10, JSON.stringify(o));
     eq('no errors in the window', errors, []);
+    await app.evaluate(({ app: a }) => a.exit(0)).catch(() => {});
+  },
+
+  async poetry() {
+    const d = workspace(); let { app, page, errors } = await launch(d, []);
+    await ready(page);
+    await page.locator('.ProseMirror').click(); await page.keyboard.type('apna'); await settle(page);
+    const openPoetry = async () => { const [p] = await Promise.all([app.waitForEvent('window'), menu(app, 'poetry')]); p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); await p.waitForSelector('.surah'); await p.waitForSelector('.sheet2'); return p; };
+    const go = async (p, name) => { await p.getByRole('textbox', { name: 'Find a surah' }).fill(name); await p.locator('.surah').first().click(); await p.waitForFunction(x => document.querySelector('.title p')?.textContent.includes(x), name); await p.getByRole('textbox', { name: 'Find a surah' }).fill(''); };
+    let p = await openPoetry();
+    eq('all 114 surahs are listed', await p.locator('.surah').count(), 114);
+    check('the first drafts are there', /^164 of 6,236 ayahs have verse, 0 reviewed$/.test(await p.locator('[data-testid=total]').innerText()), await p.locator('[data-testid=total]').innerText());
+    await p.getByRole('combobox', { name: 'Juz' }).selectOption('30'); eq('juz filter', await p.locator('.surah').count(), 37); await p.getByRole('combobox', { name: 'Juz' }).selectOption('0');
+    await p.getByRole('combobox', { name: 'Show' }).selectOption('verse'); eq('verse filter', await p.locator('.surah').count(), 23); await p.getByRole('combobox', { name: 'Show' }).selectOption('all');
+
+    await go(p, 'Al-Ikhlas');
+    const first = p.locator('.couplet').first(), half = first.locator('.half').first(), was = await half.inputValue();
+    check('drafts are labelled as AI drafts', /AI draft/.test(await first.innerText()));
+    await first.getByRole('button', { name: 'Approve' }).click(); await p.locator('dialog input').fill('Reader One'); await p.locator('dialog button[type=submit]').click(); await p.waitForSelector('.couplet.reviewed');
+    check('approval records who approved', /Approved by Reader One/.test(await first.innerText()));
+    await half.click(); await p.keyboard.press('Home'); await p.keyboard.type('nvyN '); await p.waitForFunction(() => !document.querySelector('.couplet.reviewed'), null, { timeout: 5000 });
+    eq('typing Urdu in a couplet saves by itself and takes approval back', [(await half.inputValue()).startsWith('نطےں ') || (await half.inputValue()).startsWith('نطیں '), await p.locator('.couplet.reviewed').count()], [true, 0]);
+    await first.getByRole('button', { name: 'Details' }).click(); await p.waitForSelector('.old');
+    await p.locator('.old').first().getByRole('button', { name: 'Use this' }).click(); await settle(p);
+    eq('an earlier wording can be brought back', await half.inputValue(), was);
+    await half.click(); await p.keyboard.press('Control+z'); await settle(page);
+    eq('undo here does not touch the open document', await paraText(page, 0), 'اپنا');
+
+    await app.evaluate(({ dialog }, f) => { dialog.showOpenDialog = async (...a) => ({ canceled: false, filePaths: [a.at(-1).properties.includes('openDirectory') ? f.dir : f.file] }); }, { file: join(d, 'surah-3.inp'), dir: d });
+    await app.evaluate(({ shell }) => { shell.openPath = async () => ''; });
+    await p.getByRole('button', { name: 'Import from InPage…' }).click(); await p.waitForSelector('dialog .report', { timeout: 8000 });
+    check('the poet’s file imports with every couplet', /463 couplets imported/.test(await p.locator('dialog').innerText()), await p.locator('dialog').innerText());
+    await p.locator('dialog button[type=submit]').click();
+    check('Surah 3 now has verse for all 200 ayahs', /Verse for every ayah/.test(await p.locator('[data-testid=state]').innerText()));
+    check('imported verse is labelled as the poet’s', /From the poet/.test(await p.locator('.couplet').first().innerText()));
+
+    await go(p, 'Quraysh');
+    await p.getByRole('button', { name: 'Export…' }).click(); await p.waitForSelector('.notice.good', { timeout: 15000 });
+    const folders = readdirSync(join(d, 'Punjabi Poetry')).sort();
+    eq('export makes a folder for every surah', [folders.length, folders[0], folders.includes('114 - An-Nas')], [114, '01 - Al-Fatihah', true]);
+    const made = join(d, 'Punjabi Poetry', '106 - Quraysh', '106 - Quraysh.inp');
+    check('export writes an InPage file and a text file', existsSync(made) && existsSync(made.replace(/inp$/, 'txt')));
+    const [ed] = await Promise.all([app.waitForEvent('window'), p.getByRole('button', { name: 'Open in editor' }).click()]);
+    await ready(ed); check('a surah opens in the editor as an unsaved document', /قریش/.test(await paraText(ed, 0)) && /Unsaved/.test(await state(ed)), await paraText(ed, 0));
+    await ed.screenshot({ path: join(OUT, 'poetry-in-editor.png') });
+
+    await go(p, 'Al-Asr'.replace('Al-Asr', "Al-'Asr")); const h = p.locator('.half').nth(1); await h.fill('آخری لفظ ۔ جلدی وچ'); await p.waitForTimeout(100);
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => /Poetry/.test(w.getTitle())).close()); await page.waitForTimeout(500);
+    p = await openPoetry();
+    eq('closing the window straight after typing loses nothing', [await p.locator('.half').nth(1).inputValue(), await p.locator('.title p').first().innerText()], ['آخری لفظ ۔ جلدی وچ', "103. Al-'Asr (The Declining Day). Makki, 3 ayahs."]);
+    eq('no errors in the windows', errors, []);
+    await app.evaluate(({ app: a }) => a.exit(0)).catch(() => {});
+    ({ app, page, errors } = await launch(d, [made], 'data-made')); await ready(page);
+    check('the exported surah opens as an InPage document', /قریش/.test(await paraText(page, 0)));
+    await app.evaluate(({ app: a }) => a.exit(0)).catch(() => {});
+    ({ app, page, errors } = await launch(d, [])); await ready(page);
+    p = await openPoetry();
+    check('the collection is still there after a restart', /^364 of/.test(await p.locator('[data-testid=total]').innerText()), await p.locator('[data-testid=total]').innerText());
     await app.evaluate(({ app: a }) => a.exit(0)).catch(() => {});
   },
 

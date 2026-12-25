@@ -1,0 +1,35 @@
+# Style guide for the Punjabi verse
+
+Measured from the poet's own Surah Aal-e-Imran (463 couplets, parts 51 to 79). New verse follows it so that the whole
+collection reads as one voice.
+
+## Form
+- One couplet for each ayah. A long ayah gets several; two or three very short ayahs may share one.
+- Metre of *Saif-ul-Malook*: each half is 16 + 12 beats, with one pause, written `۔`, between them.
+- The two halves rhyme. A repeated closing word is fine when the words before it rhyme (`کماون والا` / `وساون والا`).
+- 12 to 26 words in a couplet; most have 16 to 18.
+
+## Voice
+- Plain spoken Punjabi, warm and direct, with everyday images. Not Urdu with Punjabi endings.
+- Allah: اللہ، رب، خدا، پاک خداوند، سائیں. The Prophet ﷺ: `محبوبا`, always with تہاڈے / تہانوں.
+- `قُلْ` becomes `محبوبا کہو`, `محبوبا فرماؤ` or `آکھو`.
+- Favourite words: تائیں، ناہیں، تھیں، اتے، نالے، ایہو، اوہو، سداوے، کماون، سوایا، پیارا، اوڑک، ککھ.
+- Spelling: اوہناں، تہانوں، جہڑا، کیا (also asks a question)، تاں جے، ای، نیں.
+
+## Meaning
+- Work from the ayah with both translations open, and name them as the source.
+- Say what the ayah says. An image may carry the meaning but must not add a fact, a ruling, a name or a story.
+- Where scholars read an ayah differently, follow the translation, keep to the literal words, and add a `?` line for the reviewer.
+- It is never called a translation, a tafsir or the Quran.
+
+## Checks
+`npm test` refuses a batch when an ayah is missing or does not exist, a pause or rhyme is missing, a line is repeated, a source
+is missing, or a character cannot be stored by InPage. It cannot judge meaning or beauty: only a person can approve a couplet.
+
+## Where things stand
+| Batch | Surahs | Ayahs | State |
+|---|---|---|---|
+| 1 | 1, 93 to 114 | 164 | Drafted, not reviewed |
+
+Surah 3 is the poet's own work and stays in the poet's file; it is imported on their computer, not stored here.
+Surah 2 waits until it is known whether the poet's parts 1 to 50 cover it.

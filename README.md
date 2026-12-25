@@ -4,7 +4,7 @@ Urdu and Punjabi desktop publishing for Windows that opens and saves InPage `.in
 
 ## Status
 
-Version 0.1: the `.inp` engine, the page editor, saving, printing and PDF. The Punjabi Poetry module is not started.
+Version 0.2: the `.inp` engine, the page editor, saving, printing, PDF, and the Punjabi Poetry collection.
 What works and what does not is listed in [docs/feature-status.md](docs/feature-status.md).
 
 ## Run and test
@@ -34,6 +34,9 @@ keeps the installer under Actions > Windows > Artifacts.
 | `src/engine` | `.inp` reading and writing. No dependencies; knows nothing about the screen |
 | `src/main` | Windows, menus, files, backups, recovery, printing |
 | `src/renderer` | The page editor and interface |
+| `src/poetry` | Poetry storage, import from and export to InPage documents |
+| `content/poetry` | Drafted verse in plain text, and the style guide that it follows |
+| `assets/quran` | Quran text, translations and divisions |
 | `assets/blank.inp` | Empty document used by File > New (built by `scripts/make-blank.ts`) |
 
 ## Safety rules the code keeps

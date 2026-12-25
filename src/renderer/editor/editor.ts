@@ -21,7 +21,9 @@ export interface Snapshot {
 
 const searchKey = new PluginKey<{ matches: Match[]; index: number }>('search');
 const latinKey = new PluginKey<DecorationSet>('latin');
-const LATIN_RUN = /[!-~](?:[ !-~]*[!-~])?/g;
+const LATIN_RUN = /[A-Za-z0-9([{"'+$#@](?:[ !-~]*[!-~])?/g;
+/** InPage's word gap in Noori Nastaliq is narrower than the substitute font's, by about this many points. */
+const USUAL_GAP = -0.7;
 
 /** InPage shows a Latin stretch left to right as a unit ("1--7"); Unicode rules alone would reorder it. */
 function latinPlugin(): Plugin {
@@ -197,7 +199,7 @@ export class PageEditor {
     });
     this.host.classList.remove('measuring');
     all.sort((x, y) => x - y);
-    this.usualSpacing = all.length ? all[all.length >> 1] : 0;
+    this.usualSpacing = all.length ? all[all.length >> 1] : USUAL_GAP;
     i = 0;
     this.view.state.doc.forEach(node => { const dom = paras[i++]; if (dom) { const css = paraStyle(node, this.spacingOf(node)); dom.setAttribute('style', css); dom.dataset.css = css; } });
     this.pager.forgetMeasurements();

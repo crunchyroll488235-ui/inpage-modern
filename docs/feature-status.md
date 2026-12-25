@@ -25,7 +25,13 @@ Not checked on Windows yet: how pages look to a person, a real printer, crash re
 | Output | Print, print preview, PDF | Tested, except on a real printer |
 | Objects | Tables, inline boxes | Text can be read; saving back to `.inp` is blocked |
 | | Pictures, shapes, extra text frames | Not shown yet; saving documents that contain them is not tested |
-| Punjabi Poetry | 114 Surahs, ayah references, review status | Not started |
+| Punjabi Poetry | 114 surahs, sections, ayah references, Quran text, two translations | Tested |
+| | Writing, automatic saving, earlier wordings, approval by a named reviewer | Tested |
+| | Importing verse from the poet's InPage files | Tested with Surah Aal-e-Imran |
+| | Export to `.inp` and text in a folder per surah; open in the editor | Tested |
+| | Back up the collection | Built, not tested |
+| | Splitting or joining sections | Not yet; themes can be edited |
+| | Verse for the whole Quran | 23 short surahs drafted (164 ayahs), none reviewed |
 
 ## Compatibility with InPage 2009
 

@@ -40,6 +40,7 @@ export function App() {
       setDoc(d); setZoom(s.zoom); setUrdu(e.urdu); e.scale = s.zoom;
       await new Promise(r => requestAnimationFrame(r));
       await e.start(s.nastaliqFont);
+      if (d.made) e.forceDirty();
       if (d.recovered) { e.forceDirty(); say('info', 'Recovered unsaved work. Save it to keep it.'); }
       else if (d.readOnlyReason) say('info', `${d.readOnlyReason} You can edit it and save it as an InPage Modern document or PDF.`);
       setBusy(null);
@@ -132,6 +133,7 @@ export function App() {
         <i className="sep" /><Tool icon="print" label="Print (Ctrl+P)" c="print" /><Tool icon="preview" label="Print preview" c="preview" /><Tool icon="pdf" label="Export as PDF" c="pdf" />
         <i className="sep" /><Tool icon="undo" label="Undo (Ctrl+Z)" c="undo" off={!snap?.canUndo} /><Tool icon="redo" label="Redo (Ctrl+Y)" c="redo" off={!snap?.canRedo} />
         <i className="sep" /><Tool icon="find" label="Find (Ctrl+F)" c="find" />
+        <i className="sep" /><button className="tool" title="Open the Punjabi Poetry collection" onMouseDown={x => x.preventDefault()} onClick={() => api.app('poetry')}>Punjabi Poetry</button>
       </div>
       <div className="bar" role="toolbar" aria-label="Formatting">
         <label className="field">Urdu font<select aria-label="Urdu font" value={snap?.run.urdu ?? ''} onChange={x => e.setRun({ urdu: Number(x.target.value) })}>{snap?.run.urdu === undefined && <option value="" />}{urduFonts.map(x => <option key={x.i} value={x.i}>{x.f}</option>)}</select></label>

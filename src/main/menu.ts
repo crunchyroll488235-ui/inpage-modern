@@ -1,8 +1,8 @@
 import { Menu, type MenuItemConstructorOptions } from 'electron';
 import { basename } from 'node:path';
-import type { Command } from './ipc';
+import type { Command, PoetryCommand } from './ipc';
 
-export interface MenuActions { newDoc(): void; open(): void; openRecent(p: string): void; close(): void; command(c: Command): void; help(topic: 'usage' | 'about' | 'backups'): void; recent: string[] }
+export interface MenuActions { poetry(): void; newDoc(): void; open(): void; openRecent(p: string): void; close(): void; command(c: Command): void; help(topic: 'usage' | 'about' | 'backups'): void; recent: string[] }
 
 export function buildMenu(a: MenuActions): Menu {
   const c = (label: string, command: Command, accelerator?: string, id?: string): MenuItemConstructorOptions => ({ label, accelerator, id: id ?? command, click: () => a.command(command) });
@@ -26,7 +26,19 @@ export function buildMenu(a: MenuActions): Menu {
     { label: '&Page', submenu: [
       c('&First Page', 'page-first'), c('&Previous Page', 'page-prev', 'Alt+PageUp'), c('&Next Page', 'page-next', 'Alt+PageDown'), c('&Last Page', 'page-last'), line, c('&Go to Page…', 'goto-page', 'CmdOrCtrl+G'), line, c('Insert Page &Break\tCtrl+Enter', 'page-break')] },
     { label: '&Language', submenu: [c('Switch &Urdu / English Typing', 'keyboard', 'CmdOrCtrl+Space'), c('Show &Keyboard Layout', 'keyboard-map')] },
+    { label: 'P&oetry', submenu: [{ label: 'Punjabi &Poetry Collection', accelerator: 'CmdOrCtrl+Shift+P', id: 'poetry', click: a.poetry }] },
     { label: '&Window', submenu: [{ role: 'minimize' }, { label: 'Full Screen', role: 'togglefullscreen' }] },
     { label: '&Help', submenu: [{ label: '&Using InPage Modern', id: 'usage', click: () => a.help('usage') }, { label: 'Open &Backup Folder', click: () => a.help('backups') }, line, { label: '&About', click: () => a.help('about') }] },
+  ]);
+}
+
+/** The poetry window has its own menu, so editing keys there never reach a document window. */
+export function buildPoetryMenu(send: (c: PoetryCommand) => void, close: () => void): Menu {
+  const c = (label: string, command: PoetryCommand): MenuItemConstructorOptions => ({ label, id: command, click: () => send(command) });
+  const line: MenuItemConstructorOptions = { type: 'separator' };
+  return Menu.buildFromTemplate([
+    { label: '&File', submenu: [c('&Import Verse from an InPage File…', 'import'), line, c('Open this Surah in the &Editor', 'edit-in-editor'), c('&Export this Surah…', 'export'), c('Export &All Surahs with Verse…', 'export-all'), line, c('&Back Up the Collection…', 'backup'), line, { label: '&Close', accelerator: 'CmdOrCtrl+W', click: close }] },
+    { label: '&Edit', submenu: [{ role: 'undo' }, { role: 'redo' }, line, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }] },
+    { label: '&View', submenu: [{ role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }] },
   ]);
 }

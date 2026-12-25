@@ -8,15 +8,17 @@ import type { DocModel } from '../engine';
 import { readRecovery, recoveryFile, writeRecovery, writeSafely } from './files';
 import type { Command, OpenedDocument, SaveRequest, SaveResult, Settings } from './ipc';
 import { buildMenu } from './menu';
+import { registerPoetry } from './poetry';
 import { Session } from './session';
 
 const ROOT = join(__dirname, '..'), UI = join(ROOT, 'renderer'), ASSETS = join(ROOT, 'assets');
 if (process.env.INPAGE_MODERN_DATA) app.setPath('userData', process.env.INPAGE_MODERN_DATA);
 const DATA = app.getPath('userData'), RECOVERY = join(DATA, 'recovery'), BACKUPS = join(DATA, 'backups'), SETTINGS = join(DATA, 'settings.json');
 
+app.commandLine.appendSwitch('disable-component-update');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
-let settings: Settings = { recent: [], nastaliqFont: null, keyboard: 'urdu', zoom: 1 };
+let settings: Settings = { recent: [], nastaliqFont: null, keyboard: 'urdu', zoom: 1, reviewer: '', poetrySize: 19, poetryFont: 'nastaliq', translation: 'ur', surah: 1 };
 try { settings = { ...settings, ...JSON.parse(readFileSync(SETTINGS, 'utf8')) }; } catch { /* first run */ }
 let settingsQueue: Promise<unknown> = Promise.resolve();
 const saveSettings = (): Promise<unknown> => (settingsQueue = settingsQueue.then(() => writeSafely(SETTINGS, JSON.stringify(settings, null, 2))).catch(() => undefined));
@@ -58,7 +60,7 @@ const activeWindow = (): BrowserWindow | null => {
 const send = (c: Command): void => { activeWindow()?.webContents.send('command', c); };
 function refreshMenu(): void {
   Menu.setApplicationMenu(buildMenu({
-    newDoc: newDocument,
+    newDoc: newDocument, poetry: () => poetry.open(),
     open: () => void openDialog(), openRecent: p => void openPath(p), close: () => BrowserWindow.getFocusedWindow()?.close(), command: send, recent: settings.recent,
     help: topic => {
       if (topic === 'backups') void shell.openPath(DATA);
@@ -100,6 +102,8 @@ function createWindow(s: Session): BrowserWindow {
   return w;
 }
 
+const poetry = registerPoetry({ root: ROOT, assets: ASSETS, data: DATA, backups: BACKUPS, showDocument: s => { createWindow(s); } });
+
 async function openDialog(): Promise<void> {
   const w = activeWindow();
   const o: Electron.OpenDialogOptions = { title: 'Open', properties: ['openFile', 'multiSelections'], filters: [{ name: 'InPage documents', extensions: ['inp', 'ipm'] }, { name: 'All files', extensions: ['*'] }] };
@@ -122,16 +126,21 @@ async function openPath(path: string): Promise<void> {
 
 ipcMain.handle('document', (e): OpenedDocument => {
   const s = sessionFor(e);
-  return { model: s.model, name: s.name, fromInp: s.original !== null, readOnlyReason: s.source.readOnlyReason, recovered: s.recovered };
+  return { model: s.model, name: s.name, fromInp: s.original !== null, readOnlyReason: s.source.readOnlyReason, recovered: s.recovered, made: s.made };
 });
 ipcMain.on('app', (_e, action: string) => {
-  if (action === 'new') newDocument(); else if (action === 'open') void openDialog();
+  if (action === 'new') newDocument(); else if (action === 'poetry') poetry.open(); else if (action === 'open') void openDialog();
 });
 ipcMain.handle('settings', () => settings);
 ipcMain.handle('set-settings', async (_e, patch: Partial<Settings>) => {
   if (patch.nastaliqFont !== undefined && (patch.nastaliqFont === null || typeof patch.nastaliqFont === 'string')) settings.nastaliqFont = patch.nastaliqFont;
   if (patch.keyboard === 'urdu' || patch.keyboard === 'english') settings.keyboard = patch.keyboard;
   if (typeof patch.zoom === 'number' && patch.zoom >= 0.25 && patch.zoom <= 4) settings.zoom = patch.zoom;
+  if (typeof patch.reviewer === 'string') settings.reviewer = patch.reviewer.slice(0, 80);
+  if (typeof patch.poetrySize === 'number' && patch.poetrySize >= 12 && patch.poetrySize <= 40) settings.poetrySize = patch.poetrySize;
+  if (patch.poetryFont === 'nastaliq' || patch.poetryFont === 'naskh') settings.poetryFont = patch.poetryFont;
+  if (patch.translation === 'ur' || patch.translation === 'en' || patch.translation === 'none') settings.translation = patch.translation;
+  if (Number.isInteger(patch.surah) && patch.surah! >= 1 && patch.surah! <= 114) settings.surah = patch.surah!;
   await saveSettings();
 });
 ipcMain.on('dirty', (e, dirty: boolean) => { const s = sessionFor(e); s.dirty = dirty; setTitle(windowFor(e), s); });
@@ -239,6 +248,8 @@ else {
       return net.fetch(pathToFileURL(path).toString());
     });
     // The app works offline: without this, Chromium downloads spelling dictionaries in the background.
+    electronSession.defaultSession.setSpellCheckerDictionaryDownloadURL('app://ui/none/');
+    electronSession.defaultSession.setSpellCheckerLanguages([]);
     electronSession.defaultSession.setSpellCheckerEnabled(false);
     electronSession.defaultSession.setPermissionRequestHandler((_w, permission, done) => done((permission as string) === 'local-fonts'));
     electronSession.defaultSession.setPermissionCheckHandler((_w, permission) => (permission as string) === 'local-fonts' || permission === 'clipboard-sanitized-write');

@@ -11,11 +11,19 @@ export class Session {
   readonly id = randomUUID();
   dirty = false;
   recovered = false;
+  /** The content did not come from a saved file, so it counts as unsaved from the start. */
+  made = false;
   private constructor(public name: string, public path: string | null, readonly original: string | null, readonly source: InpDocument, public model: DocModel) {}
 
   static blank(template: Uint8Array): Session {
     const d = new InpDocument(template);
     return new Session('Untitled', null, null, d, d.model);
+  }
+  /** A new, unsaved document made by another part of the program. */
+  static made(template: Uint8Array, name: string, model: DocModel): Session {
+    const s = new Session(name, null, null, new InpDocument(template), model);
+    s.dirty = true; s.recovered = false; s.made = true;
+    return s;
   }
   static async open(path: string): Promise<Session> {
     const data = await readFile(path), name = basename(path);

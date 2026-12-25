@@ -51,11 +51,19 @@ eq('saving again replaces the file and keeps a backup', readdirSync(join(dir, 'd
 await app.evaluate(({ dialog }, p) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: p }); }, pdf);
 await menu(app, 'pdf'); await page.waitForSelector('.notice.good:has-text("Exported")', { timeout: 40000 });
 eq('PDF has every page', (readFileSync(pdf).toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length, first[1]);
+const [poems] = await Promise.all([app.waitForEvent('window'), menu(app, 'poetry')]);
+await poems.waitForSelector('.half', { timeout: 20000 });
+eq('the poetry window opens with all surahs and the drafts', [await poems.locator('.surah').count(), /^164 of 6,236/.test(await poems.locator('[data-testid=total]').innerText())], [114, true]);
+await poems.locator('.half').first().click(); await poems.keyboard.press('Home'); await poems.keyboard.type('rb '); await poems.waitForTimeout(1300);
+await poems.screenshot({ path: join(OUT, 'smoke-poetry.png') });
 eq('no errors in the window', errors, []);
 await app.evaluate(({ app: a }) => a.exit(0)).catch(() => {});
 
 ({ app, page, errors } = await launch(dir, [copy], 'data2'));
 await ready(page);
+const [again] = await Promise.all([app.waitForEvent('window'), menu(app, 'poetry')]);
+await again.waitForSelector('.half');
+eq('a new collection starts clean', (await again.locator('.half').first().inputValue()).startsWith('رب '), false);
 eq('the saved .inp reopens with the edits', await look(), [150, first[1], 'نیا ٹحصہ 1 صفحے 1--7']);
 await app.evaluate(({ app: a }) => a.exit(0)).catch(() => {});
 console.log(failed ? `${failed} failed` : 'all passed');
