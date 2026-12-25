@@ -146,6 +146,14 @@ describe('writing documents', () => {
       for (const c of content.couplets) expect(text.some(t => t.includes(c.a) && t.includes(c.b)), c.a).toBe(true);
     }
   });
+  it('gives a long ayah as many lines as it needs', () => {
+    const s = new PoetryStore(':memory:', quran, 0);
+    for (const b of batches) s.applyBatch(b);
+    const again = new InpDocument(blank.save(surahDocument(48, s.surah(48), quran, blank.model)).bytes) as unknown as { body: { lines: unknown[]; model: { runs: { text: string }[] } }[] };
+    const lines = again.body.map(b => [b.model.runs.map(r => r.text).join('').length, b.lines.length]);
+    expect(Math.max(...lines.map(([, n]) => n))).toBeGreaterThan(3);
+    for (const [length, n] of lines) expect(length / n, `${length} characters on ${n} lines`).toBeLessThan(190);
+  });
   it('every ayah of the Quran can be written in InPage’s characters without loss', () => {
     const all = quran.surahs.flatMap(s => s.ar_text).join(' ').replace(/[\u06d6-\u06ed]/g, '');
     expect(encodable(all)).toEqual([]);

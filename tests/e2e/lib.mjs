@@ -29,3 +29,9 @@ export const drafts = () => {
 };
 export const ready = async page => { await page.waitForSelector('.ProseMirror p', { timeout: 30000 }); await page.waitForFunction(() => !/Opening/.test(document.querySelector('[data-testid=state]')?.textContent ?? 'Opening'), null, { timeout: 30000 }); };
 export const menu = (app, id) => app.evaluate(({ Menu, BrowserWindow }, i) => { const w = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0]; w.focus(); Menu.getApplicationMenu().getMenuItemById(i).click(); }, id);
+/** Paragraphs whose text runs past the left edge of the page, where it would be cut off on screen and on paper. */
+export const cutOff = page => page.evaluate(() => {
+  const r = document.createRange(), out = [];
+  for (const p of document.querySelectorAll('.ProseMirror > p')) { r.selectNodeContents(p); if (!/^[۔٭ـ\-_=.*\s]*$/.test(p.textContent) && p.getBoundingClientRect().left - r.getBoundingClientRect().left > 1) out.push(p.textContent.slice(0, 40)); }
+  return out;
+});

@@ -32,6 +32,17 @@ is missing, or a character cannot be stored by InPage. It cannot judge meaning o
 |---|---|---|---|
 | 1 | 1, 93 to 114 | 164 | Drafted, not reviewed |
 | 2 | 78 to 92 | 407 | Drafted, not reviewed |
+| 3 | 67 to 77 | 431 | Drafted, not reviewed |
+| 4 | 58 to 66 | 137 | Drafted, not reviewed |
+| 5 | 50 to 57 | 474 | Drafted, not reviewed |
+| 6 | 46 to 49 | 120 | Drafted, not reviewed |
+| 7 | 42 to 45 | 238 | Drafted, not reviewed |
+| 8 | 39 to 41 | 214 | Drafted, not reviewed |
+| 9 | 36 to 38 | 353 | Drafted, not reviewed |
+| 10 | 33 to 35 | 172 | Drafted, not reviewed |
+| 11 | 29 to 32 | 193 | Drafted, not reviewed |
+| 12 | 27 and 28 | 181 | Drafted, not reviewed |
 
 Surah 3 is the poet's own work and stays in the poet's file; it is imported on their computer, not stored here.
-Surah 2 waits until it is known whether the poet's parts 1 to 50 cover it.
+Still to be drafted: surahs 2 and 4 to 26. The poet has read the first drafts, liked the tone and asked for all the rest, Surah 2 included.
+If the poet's own verse for one of these surahs turns up later, importing it asks before it replaces a draft, and drafts never replace the poet's verse.

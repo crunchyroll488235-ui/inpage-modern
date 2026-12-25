@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { OUT, drafts, launch, menu, ready, workspace } from './lib.mjs';
+import { OUT, cutOff, drafts, launch, menu, ready, workspace } from './lib.mjs';
 
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `  → ${detail}`}`); };
@@ -165,7 +165,7 @@ const groups = {
     const go = async (p, name) => { await p.getByRole('textbox', { name: 'Find a surah' }).fill(name); await p.locator('.surah').first().click(); await p.waitForFunction(x => document.querySelector('.title p')?.textContent.includes(x), name); await p.getByRole('textbox', { name: 'Find a surah' }).fill(''); };
     let p = await openPoetry();
     eq('all 114 surahs are listed', await p.locator('.surah').count(), 114);
-    check('the first drafts are there', (await p.locator('[data-testid=total]').innerText()) === `${drafts().ayahs} of 6,236 ayahs have verse, 0 reviewed`, await p.locator('[data-testid=total]').innerText());
+    check('the first drafts are there', (await p.locator('[data-testid=total]').innerText()) === `${drafts().ayahs.toLocaleString('en')} of 6,236 ayahs have verse, 0 reviewed`, await p.locator('[data-testid=total]').innerText());
     await p.getByRole('combobox', { name: 'Juz' }).selectOption('30'); eq('juz filter', await p.locator('.surah').count(), 37); await p.getByRole('combobox', { name: 'Juz' }).selectOption('0');
     await p.getByRole('combobox', { name: 'Show' }).selectOption('verse'); eq('verse filter', await p.locator('.surah').count(), drafts().surahs); await p.getByRole('combobox', { name: 'Show' }).selectOption('all');
 
@@ -209,9 +209,12 @@ const groups = {
     ({ app, page, errors } = await launch(d, [made], 'data-made')); await ready(page);
     check('the exported surah opens as an InPage document', /قریش/.test(await paraText(page, 0)));
     await app.evaluate(({ app: a }) => a.exit(0)).catch(() => {});
+    ({ app, page, errors } = await launch(d, [join(d, 'Punjabi Poetry', '48 - Al-Fath', '48 - Al-Fath.inp')], 'data-long')); await ready(page);
+    eq('long ayahs wrap and nothing runs off the page', await cutOff(page), []);
+    await app.evaluate(({ app: a }) => a.exit(0)).catch(() => {});
     ({ app, page, errors } = await launch(d, [])); await ready(page);
     p = await openPoetry();
-    check('the collection is still there after a restart', (await p.locator('[data-testid=total]').innerText()).startsWith(`${drafts().ayahs + 200} of`), await p.locator('[data-testid=total]').innerText());
+    check('the collection is still there after a restart', (await p.locator('[data-testid=total]').innerText()).startsWith(`${(drafts().ayahs + 200).toLocaleString('en')} of`), await p.locator('[data-testid=total]').innerText());
     await app.evaluate(({ app: a }) => a.exit(0)).catch(() => {});
   },
 

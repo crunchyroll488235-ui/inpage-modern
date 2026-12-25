@@ -31,7 +31,7 @@ Not checked on Windows yet: how pages look to a person, a real printer, crash re
 | | Export to `.inp` and text in a folder per surah; open in the editor | Tested |
 | | Back up the collection | Built, not tested |
 | | Splitting or joining sections | Not yet; themes can be edited |
-| | Verse for the whole Quran | 38 surahs drafted (571 ayahs: Al-Fatihah and all of Juz 30), none reviewed |
+| | Verse for the whole Quran | 89 surahs drafted (3,084 ayahs: Al-Fatihah and surahs 27 to 114, less the poet's own work), none reviewed. Surahs 2 and 4 to 26 are still to be written |
 
 ## Compatibility with InPage 2009
 

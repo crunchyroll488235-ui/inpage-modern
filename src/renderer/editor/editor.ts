@@ -24,6 +24,8 @@ const latinKey = new PluginKey<DecorationSet>('latin');
 const LATIN_RUN = /[A-Za-z0-9([{"'+$#@](?:[ !-~]*[!-~])?/g;
 /** InPage's word gap in Noori Nastaliq is narrower than the substitute font's, by about this many points. */
 const USUAL_GAP = -0.7;
+/** A line that would need smaller letters than this is allowed to wrap instead. */
+const LEAST_SHRINK = 0.75;
 
 /** InPage shows a Latin stretch left to right as a unit ("1--7"); Unicode rules alone would reorder it. */
 function latinPlugin(): Plugin {
@@ -119,7 +121,7 @@ export class PageEditor {
   urdu = true;
   scale = 1;
   viewPage = 0;
-  private readonly spacing = new Map<number, { word: number; letter: number; content: Fragment }>();
+  private readonly spacing = new Map<number, { word: number; letter: number; content: Fragment; shrink: number }>();
   private usualSpacing = 0;
   private savedDoc!: PMNode;
   private query = { text: '', ignoreMarks: true };
@@ -177,7 +179,8 @@ export class PageEditor {
     const src = n.attrs.src as number | null, known = src !== null ? this.spacing.get(src) : undefined;
     if (!known) return { word: this.usualSpacing, letter: 0, oneLine: false };
     // A line InPage fitted on one line stays on one line for as long as its text is not edited.
-    return { word: known.word, letter: known.letter, oneLine: known.content.eq(n.content) };
+    const same = known.content.eq(n.content);
+    return { word: known.word, letter: known.letter, oneLine: same && known.shrink > 0, shrink: same ? known.shrink : 1 };
   }
 
   /** InPage stores how wide each line was. Word gaps are adjusted to match, so aligned verse columns keep their shape with a substitute font. */
@@ -194,8 +197,11 @@ export class PageEditor {
       const natural = range.getBoundingClientRect().width / k, size = (node.firstChild?.marks[0]?.attrs.size as number | undefined) ?? 15;
       const short = a.fit - natural, rule = /^[۔٭ـ\-_=.*]+$/.test(node.textContent);
       const word = spaces ? Math.max(-0.24 * size, Math.min(1.5 * size, short / spaces)) : 0;
-      this.spacing.set(a.src, { word, letter: rule ? short / node.content.size : 0, content: node.content });
-      if (spaces) all.push(word);
+      // The substitute font can be too wide for the line even with tight gaps. Then the letters shrink a little; text is never cut off.
+      const room = dom.getBoundingClientRect().width / k - a.right - a.left - a.first, over = !rule && natural + word * spaces > room + 0.5;
+      const gap = over ? Math.max(word, -0.1 * size) : word, shrink = over ? (room - gap * spaces) / natural : 1;
+      this.spacing.set(a.src, { word: shrink < LEAST_SHRINK ? USUAL_GAP : gap, letter: rule ? short / node.content.size : 0, content: node.content, shrink: shrink < LEAST_SHRINK ? 0 : shrink });
+      if (spaces && !over) all.push(word);
     });
     this.host.classList.remove('measuring');
     all.sort((x, y) => x - y);

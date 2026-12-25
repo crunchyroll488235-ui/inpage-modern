@@ -33,7 +33,7 @@ export const schema = new Schema({
 let palette: string[] = [];
 export const setPalette = (p: string[]): void => { palette = p; };
 export const runStyle = (r: RunAttrs): string =>
-  `font-family:u${r.urdu},${LATIN_FACE(r.latin)};font-size:${r.size}pt;color:${palette[r.color] ?? '#000000'}${r.bold ? ';font-weight:700' : ''}${r.italic ? ';font-style:italic' : ''}`;
+  `font-family:u${r.urdu},${LATIN_FACE(r.latin)};font-size:calc(var(--shrink,1)*${r.size}pt);color:${palette[r.color] ?? '#000000'}${r.bold ? ';font-weight:700' : ''}${r.italic ? ';font-style:italic' : ''}`;
 const LATIN_FACE = (i: number): string => `l${i},Arial,"Liberation Sans",sans-serif`;
 
 export const lineMetrics = (n: PMNode): { size: number; height: number } => {
@@ -45,12 +45,12 @@ export const lineMetrics = (n: PMNode): { size: number; height: number } => {
 };
 
 /** Paragraph styling. Invisible "strut" fonts, sized to the line, put the baseline exactly where InPage puts it. */
-export interface Spacing { word: number; letter: number; oneLine: boolean }
+export interface Spacing { word: number; letter: number; oneLine: boolean; /** Below 1 when a line kept whole would otherwise run off the page. */ shrink?: number }
 export function paraStyle(n: PMNode, spacing: Spacing): string {
   const a = n.attrs as ParaAttrs, m = lineMetrics(n);
   const align = ['left', 'right', 'center', 'justify', 'justify'][a.align], last = a.align === 4 ? 'justify' : a.align === 3 ? 'right' : align;
   return `text-align:${align};text-align-last:${last};line-height:${m.height}pt;font-size:${m.height}pt;font-family:${a.lineHeight ? 'strut-fixed' : 'strut-auto'};`
-    + `padding:${a.before}pt ${a.right}pt ${a.after}pt ${a.left}pt;text-indent:${a.first}pt;word-spacing:${spacing.word.toFixed(3)}pt${spacing.letter ? `;letter-spacing:${spacing.letter.toFixed(3)}pt` : ''}${spacing.oneLine ? ';white-space:pre' : ''}`;
+    + `padding:${a.before}pt ${a.right}pt ${a.after}pt ${a.left}pt;text-indent:${a.first}pt;word-spacing:${spacing.word.toFixed(3)}pt${spacing.letter ? `;letter-spacing:${spacing.letter.toFixed(3)}pt` : ''}${spacing.oneLine ? ';white-space:pre' : ''}${spacing.shrink && spacing.shrink < 1 ? `;--shrink:${spacing.shrink.toFixed(4)}` : ''}`;
 }
 
 export function toDoc(m: DocModel): PMNode {

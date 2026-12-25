@@ -169,7 +169,7 @@ export class InpDocument {
   }
 
   /** Builds a new .inp file. The file this document was opened from is never touched. `reflow` lays out every page afresh. */
-  save(edited: DocModel, breaks: LineBreaks = {}, reflow = false): SaveReport {
+  save(edited: DocModel, breaks: LineBreaks | null = null, reflow = false): SaveReport {
     if (this.readOnlyReason) throw new InpError(this.readOnlyReason, 'read-only');
     if (!edited.paragraphs.length) throw new InpError('A document needs at least one paragraph.');
     const s = this.s, lost: string[] = [], used = new Set<number>();
@@ -200,7 +200,7 @@ export class InpDocument {
         }
         prefix = false;
         if (from && !used.has(p.src!)) { used.add(p.src!); changed++; } else added++;
-        const made = this.encodeParagraph(p, from, breaks[index] ?? [], lost);
+        const made = this.encodeParagraph(p, from, breaks ? breaks[index] ?? [] : this.estimateBreaks(p), lost);
         text.push({ kind: 'para', para: { bytes: made.bytes, story: this.bodyStory } });
         for (const x of made.spans) pushSpan(x.count, -1, x.record);
         bodyLines.push(...made.lines);
@@ -268,6 +268,22 @@ export class InpDocument {
       frames.push(y === like.used && broke === like.broke ? like : makeFrame(like, like.page, y, broke));
     }
     return { frames, added };
+  }
+
+  /** Where lines would break by the measured letter widths, for text that no screen has laid out. */
+  private estimateBreaks(p: ParaModel): number[] {
+    const room = this.s.frames[this.bodyFrames.first].width - Math.round((p.right + p.left) * UNITS), out: number[] = [];
+    let char = 0, width = Math.round(p.first * UNITS), space = 0, sinceSpace = 0;
+    for (const r of p.runs) {
+      const { tokens } = encodeText(r.text);
+      for (let i = 0; i < r.text.length; i++, char++) {
+        const w = tokens[i].reduce((n, t) => n + tokenWidth(t), 0) * r.size * UNITS;
+        width += w;
+        if (r.text[i] === ' ') { if (width - w <= room) { space = char + 1; sinceSpace = 0; } else sinceSpace += w; } else sinceSpace += w;
+        if (width > room && r.text[i] !== ' ' && space > (out[out.length - 1] ?? 0)) { out.push(space); width = sinceSpace; }
+      }
+    }
+    return out;
   }
 
   private encodeParagraph(p: ParaModel, from: BodyPara | undefined, breaks: number[], lost: string[]): { bytes: Uint8Array; spans: RawSpan[]; lines: RawLine[] } {
