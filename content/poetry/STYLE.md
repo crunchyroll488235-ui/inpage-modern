@@ -42,7 +42,21 @@ is missing, or a character cannot be stored by InPage. It cannot judge meaning o
 | 10 | 33 to 35 | 172 | Drafted, not reviewed |
 | 11 | 29 to 32 | 193 | Drafted, not reviewed |
 | 12 | 27 and 28 | 181 | Drafted, not reviewed |
+| 13 | 24 to 26 | 368 | Drafted, not reviewed |
+| 14 | 22 and 23 | 196 | Drafted, not reviewed |
+| 15 | 20 and 21 | 247 | Drafted, not reviewed |
+| 16 | 18 and 19 | 208 | Drafted, not reviewed |
+| 17 | 16 and 17 | 239 | Drafted, not reviewed |
+| 18 | 13 to 15 | 194 | Drafted, not reviewed |
+| 19 | 11 and 12 | 234 | Drafted, not reviewed |
+| 20 | 8 to 10 | 313 | Drafted, not reviewed |
+| 21 | 6 and 7 | 371 | Drafted, not reviewed |
+| 22 | 4 and 5 | 296 | Drafted, not reviewed |
+| 23 | 2 | 286 | Drafted, not reviewed |
+| **All** | **113 surahs** | **6,036** | **5,084 couplets, 114 questions marked for a scholar, none approved yet** |
 
 Surah 3 is the poet's own work and stays in the poet's file; it is imported on their computer, not stored here.
-Still to be drafted: surahs 2 and 4 to 26. The poet has read the first drafts, liked the tone and asked for all the rest, Surah 2 included.
+Every other surah now has a first draft. The poet read the earlier drafts, liked the tone and asked for all the rest.
+"Drafted" means the lines passed the checks above and a second reading by the drafter. It does not mean the meaning has been confirmed:
+each section still needs a person who knows the Quran, above all the rulings in surahs 2, 4, 5, 8 and 9.
 If the poet's own verse for one of these surahs turns up later, importing it asks before it replaces a draft, and drafts never replace the poet's verse.
