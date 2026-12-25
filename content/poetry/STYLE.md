@@ -60,3 +60,5 @@ Every other surah now has a first draft. The poet read the earlier drafts, liked
 "Drafted" means the lines passed the checks above and a second reading by the drafter. It does not mean the meaning has been confirmed:
 each section still needs a person who knows the Quran, above all the rulings in surahs 2, 4, 5, 8 and 9.
 If the poet's own verse for one of these surahs turns up later, importing it asks before it replaces a draft, and drafts never replace the poet's verse.
+The 114 questions are also written out in Urdu in `content/review/scholar-questions.txt`. `node scripts/make-scholar-list.mjs out.pdf`
+prints them for a scholar, each with its ayah, its couplets and room for an answer; it stops if a note has no Urdu question.
