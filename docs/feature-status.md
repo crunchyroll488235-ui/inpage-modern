@@ -1,7 +1,10 @@
 # Feature status
 
-"Tested" means an automated test drives it in the real application, run on Linux from source and as a packaged build.
-The Windows program is built but has not been run on Windows yet. The installer has to be built on Windows; for now there is a portable zip.
+"Tested" means an automated test drives it in the real application on Linux, from source and as a packaged build.
+
+On Windows (build 26100), every push installs the real installer, runs a shorter test of the installed program and uninstalls it.
+That test covers opening, Urdu typing, undo and redo, protecting the original, saving, backups, PDF and reopening.
+Not checked on Windows yet: how pages look to a person, a real printer, crash recovery, and other Windows versions.
 
 | Area | Feature | Status |
 |---|---|---|
