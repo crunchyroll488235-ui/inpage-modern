@@ -1,0 +1,78 @@
+{
+  "name": "inpage-modern",
+  "productName": "InPage Modern",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Urdu and Punjabi desktop publishing with native InPage .inp support",
+  "author": "InPage Modern project",
+  "main": "dist/main/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "npm run build && node tests/e2e/run.mjs",
+    "start": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "prosemirror-commands": "^1.7.3",
+    "prosemirror-history": "^1.5.3",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.26.0",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.13.1",
+    "prosemirror-view": "^1.45.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "org.inpage-modern.app",
+    "productName": "InPage Modern",
+    "files": [
+      "dist/**",
+      "package.json",
+      "THIRD_PARTY_NOTICES.txt"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "electronLanguages": [
+      "en-US"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "InPage-Modern-Setup-${version}.${ext}"
+    },
+    "fileAssociations": [
+      {
+        "ext": "ipm",
+        "name": "InPage Modern Document",
+        "role": "Editor"
+      }
+    ]
+  }
+}

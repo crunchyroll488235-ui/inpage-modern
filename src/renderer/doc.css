@@ -1,0 +1,5 @@
+/* Shared by the editing window and print output, so both draw pages identically. */
+.ProseMirror p, section p { margin: 0; direction: rtl; white-space: pre-wrap; overflow-wrap: break-word; tab-size: 36pt; box-sizing: border-box; font-kerning: normal; }
+.ProseMirror p span, section p span { line-height: 0; }
+.ltr { direction: ltr; unicode-bidi: embed; }
+.folio { position: absolute; text-align: right; font-family: Arial, "Liberation Sans", sans-serif; color: #000; direction: ltr; }

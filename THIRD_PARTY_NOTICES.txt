@@ -1,0 +1,11 @@
+InPage Modern includes or builds on:
+
+Electron, React, ProseMirror - MIT License
+Noto Nastaliq Urdu, Noto Naskh Arabic - SIL Open Font License 1.1 (OFL.txt is included with the fonts)
+
+Format research consulted while writing the .inp engine:
+inpage-format, Copyright (c) 2026 inpage-format contributors, MIT License - container notes and character table
+urdu-page (github.com/mubashir2k17/urdu-page), stated MIT - notes on style runs and saved layout
+The engine itself was written for this project and checked against real documents.
+
+InPage is a trademark of its owner. This is independent software, not made or endorsed by the makers of InPage.

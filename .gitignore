@@ -1,0 +1,6 @@
+node_modules/
+dist/
+release/
+*.log
+/tests/e2e/output/
+/tests/fixtures/private/

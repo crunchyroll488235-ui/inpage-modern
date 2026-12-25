@@ -1,0 +1,9 @@
+OPENING     File > Open reads InPage .inp files. The file you open is never changed.
+SAVING      The first save of an opened .inp asks for a new name. After that, Ctrl+S saves to the new file.
+            .inp  InPage document         .ipm  InPage Modern document (keeps everything, best for work in progress)
+TYPING      Ctrl+Space switches between Urdu phonetic and English. Language > Show Keyboard Layout shows the keys.
+            A Windows Urdu keyboard also works.
+VERSE       "Justify fully" stretches every line to both margins, as InPage does for verse.
+FONTS       View > Nastaliq Display Font lets you use a Nastaliq font installed on this computer.
+BACKUPS     Before a file is replaced, the old copy goes to the backup folder: Help > Open Backup Folder.
+RECOVERY    After a crash or power cut, InPage Modern offers unsaved work the next time it starts.
