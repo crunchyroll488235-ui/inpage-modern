@@ -19,6 +19,7 @@ collection reads as one voice.
 ## Meaning
 - Work from the ayah with both translations open, and name them as the source.
 - Say what the ayah says. An image may carry the meaning but must not add a fact, a ruling, a name or a story.
+- Watch who is speaking. Where Allah speaks, the couplet must not slip into a storyteller's voice.
 - Where scholars read an ayah differently, follow the translation, keep to the literal words, and add a `?` line for the reviewer.
 - It is never called a translation, a tafsir or the Quran.
 
@@ -30,6 +31,7 @@ is missing, or a character cannot be stored by InPage. It cannot judge meaning o
 | Batch | Surahs | Ayahs | State |
 |---|---|---|---|
 | 1 | 1, 93 to 114 | 164 | Drafted, not reviewed |
+| 2 | 78 to 92 | 407 | Drafted, not reviewed |
 
 Surah 3 is the poet's own work and stays in the poet's file; it is imported on their computer, not stored here.
 Surah 2 waits until it is known whether the poet's parts 1 to 50 cover it.

@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { cpSync, mkdtempSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,5 +21,11 @@ export async function launch(dir, files = [], data = 'data') {
   watch(page);
   return { app, page, errors };
 }
+/** Ayahs and surahs that have drafted verse, read from the drafts themselves. */
+export const drafts = () => {
+  const quran = JSON.parse(readFileSync(join(ROOT, 'assets/quran/quran.json'), 'utf8')), folder = join(ROOT, 'content/poetry');
+  const surahs = readdirSync(folder).filter(f => f.endsWith('.txt')).flatMap(f => [...readFileSync(join(folder, f), 'utf8').matchAll(/^surah (\d+)$/gm)].map(m => Number(m[1])));
+  return { surahs: surahs.length, ayahs: surahs.reduce((n, s) => n + quran.surahs[s - 1].ayahs, 0) };
+};
 export const ready = async page => { await page.waitForSelector('.ProseMirror p', { timeout: 30000 }); await page.waitForFunction(() => !/Opening/.test(document.querySelector('[data-testid=state]')?.textContent ?? 'Opening'), null, { timeout: 30000 }); };
 export const menu = (app, id) => app.evaluate(({ Menu, BrowserWindow }, i) => { const w = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0]; w.focus(); Menu.getApplicationMenu().getMenuItemById(i).click(); }, id);

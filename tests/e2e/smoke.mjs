@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { OUT, ROOT, launch, menu, ready } from './lib.mjs';
+import { OUT, ROOT, drafts, launch, menu, ready } from './lib.mjs';
 
 let failed = 0;
 const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `  got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`}`); };
@@ -53,7 +53,7 @@ await menu(app, 'pdf'); await page.waitForSelector('.notice.good:has-text("Expor
 eq('PDF has every page', (readFileSync(pdf).toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length, first[1]);
 const [poems] = await Promise.all([app.waitForEvent('window'), menu(app, 'poetry')]);
 await poems.waitForSelector('.half', { timeout: 20000 });
-eq('the poetry window opens with all surahs and the drafts', [await poems.locator('.surah').count(), /^164 of 6,236/.test(await poems.locator('[data-testid=total]').innerText())], [114, true]);
+eq('the poetry window opens with all surahs and the drafts', [await poems.locator('.surah').count(), (await poems.locator('[data-testid=total]').innerText()).startsWith(`${drafts().ayahs} of 6,236`)], [114, true]);
 await poems.locator('.half').first().click(); await poems.keyboard.press('Home'); await poems.keyboard.type('rb '); await poems.waitForTimeout(1300);
 await poems.screenshot({ path: join(OUT, 'smoke-poetry.png') });
 eq('no errors in the window', errors, []);
