@@ -62,3 +62,6 @@ each section still needs a person who knows the Quran, above all the rulings in 
 If the poet's own verse for one of these surahs turns up later, importing it asks before it replaces a draft, and drafts never replace the poet's verse.
 The 114 questions are also written out in Urdu in `content/review/scholar-questions.txt`. `node scripts/make-scholar-list.mjs out.pdf`
 prints them for a scholar, each with its ayah, its couplets and room for an answer; it stops if a note has no Urdu question.
+
+`node scripts/make-book.mjs <the poet's surah-3.inp> out.pdf` prints the whole collection as one book, Surah 1 to 114, with contents, links and bookmarks.
+The poet's file is only read.
